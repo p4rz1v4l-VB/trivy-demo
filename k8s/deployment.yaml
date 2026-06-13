@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trivy-demo
+  template:
+    metadata:
+      labels:
+        app: trivy-demo
+    spec:
+      containers:
+        - name: app
+          image: trivy-demo:latest
+          ports:
+            - containerPort: 3000
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          volumeMounts:
+            - name: host-data
+              mountPath: /host-data
+      volumes:
+        - name: host-data
+          hostPath:
+            path: /var/run/data
+            type: DirectoryOrCreate
